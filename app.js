@@ -310,6 +310,28 @@
     });
   }
 
+  function startGkHienMock() {
+    // Balanced 40-question / 45-min midterm mock strictly from Thầy Hiền's C7-C10 slide pool (C7:6, C8:12, C9:10, C10:12)
+    const t = TOPIC_MAP["gk_c78910"];
+    if (!t) return;
+    delete store.savedSessions["gk_c78910_mock"];
+    saveStore();
+    const quotas = { 7: 6, 8: 12, 9: 10, 10: 12 };
+    const picked = [];
+    [7, 8, 9, 10].forEach(ch => {
+      const poolCh = shuffleArr(t.questions.filter(q => q.ch === ch));
+      picked.push(...poolCh.slice(0, quotas[ch]));
+    });
+    startSession({
+      key: "gk_c78910_mock",
+      title: "Thi thử GK C7–C10 Thầy Hiền (40c / 45p)",
+      questions: shuffleArr(picked),
+      minutes: 45,
+      lockFormulas: true,
+      isOfficialPreset: true,
+    });
+  }
+
   function startWrongReview() {
     const qs = store.wrongIds.map(id => Q_MAP[id]?.q).filter(Boolean);
     if (!qs.length) return;
@@ -351,6 +373,7 @@
     const key = session.key;
     if (key === "wrong_review") { startWrongReview(); return; }
     if (key === "random") { startRandomExam(); return; }
+    if (key === "gk_c78910_mock") { startGkHienMock(); return; }
     startFreshTopic(key);
   }
 
@@ -586,6 +609,11 @@
     const examSt = store.stats["exam50"];
     const examResume = !!store.savedSessions["exam50"];
 
+    const gkHienTopic = TOPIC_MAP["gk_c78910"];
+    const gkHienSt = store.stats["gk_c78910"];
+    const gkHienMockSt = store.stats["gk_c78910_mock"];
+    const gkHienResume = !!store.savedSessions["gk_c78910"];
+
     const dlTopics = DATA.topics.filter(t => t.group === "DL");
     const cbTopics = DATA.topics.filter(t => t.group === "CB");
 
@@ -623,7 +651,7 @@
         <div class="hero-left">
           <div class="hero-eyebrow">🎓 HCMUTE · SEME431744 · 100% Trắc nghiệm Không tài liệu</div>
           <h1>Kho Trắc Nghiệm Đo Lường &amp; Cảm Biến</h1>
-          <p>Trọn bộ 12 chương + Đề thi thật 50 câu / 75 phút đã kiểm chứng Python, tích hợp SVG Dao động ký &amp; mạch cầu, cảnh báo câu lỗi nguồn và mẹo nhớ phòng thi.</p>
+          <p>Trọn bộ 12 chương + Bộ <strong>Thi Giữa Kỳ C7–C10 lọc chuẩn Slide Thầy Hiền</strong> + Đề cuối kỳ 50 câu / 75 phút kiểm chứng Python, SVG mạch cầu &amp; mẹo nhớ phòng thi.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-box">
@@ -670,6 +698,7 @@
             <button class="btn btn-sm" id="btnMixAll">Chọn C1–C12</button>
             <button class="btn btn-sm" id="btnMixDL">Chỉ Đo lường (C1–6)</button>
             <button class="btn btn-sm" id="btnMixCB">Chỉ Cảm biến (C7–12)</button>
+            ${gkHienTopic ? `<button class="btn btn-sm btn-amber-soft" id="btnMixGkHien">📌 Chỉ GK C7–10 (Thầy Hiền)</button>` : ""}
             <button class="btn btn-sm btn-gradient" id="btnOfficialPreset">🎓 Thi thử chuẩn SEME431744 (50c / 75p)</button>
           </div>
           <div class="chk-grid" id="mixChecks">
@@ -700,25 +729,49 @@
       </section>
 
       <div class="section-head">
-        <h2 class="section-title">Đề Thi Chuẩn Cuối Kỳ</h2>
+        <h2 class="section-title">Đề Thi Trọng Tâm (Giữa Kỳ &amp; Cuối Kỳ)</h2>
       </div>
-      <section class="featured-card">
-        <div class="featured-info">
-          <span class="pill pill-teal">${escapeHtml(examTopic.badge)}</span>
-          <h3>${escapeHtml(examTopic.title)}</h3>
-          <p>${escapeHtml(examTopic.desc)}</p>
-          <div class="card-chips" style="margin-top:8px">
-            <span class="chip">${examSt?.attempts || 0} lượt</span>
-            <span class="chip">🔒 Tự khóa công thức</span>
-            ${examResume ? `<span class="chip resume">Đang làm dở</span>` : ""}
-            ${examSt && examSt.attempts > 0 ? `<span class="chip best">${examSt.bestScore}/${examSt.bestTotal} (${examSt.bestPct}%)</span>` : ""}
+      <div class="featured-stack">
+        ${gkHienTopic ? `
+        <section class="featured-card" style="--feat-accent:${gkHienTopic.accent}">
+          <div class="featured-info">
+            <span class="pill pill-amber">${escapeHtml(gkHienTopic.badge)}</span>
+            <h3>${escapeHtml(gkHienTopic.title)}</h3>
+            <p>${escapeHtml(gkHienTopic.desc)}</p>
+            <div class="card-chips" style="margin-top:8px">
+              <span class="chip">Ôn full: ${gkHienSt?.attempts || 0} lượt</span>
+              <span class="chip">Thi thử 40c: ${gkHienMockSt?.attempts || 0} lượt</span>
+              ${gkHienResume ? `<span class="chip resume">Đang làm dở</span>` : ""}
+              ${gkHienSt && gkHienSt.attempts > 0 ? `<span class="chip best">Full: ${gkHienSt.bestScore}/${gkHienSt.bestTotal} (${gkHienSt.bestPct}%)</span>` : ""}
+              ${gkHienMockSt && gkHienMockSt.attempts > 0 ? `<span class="chip best">GK 40c: ${gkHienMockSt.bestScore}/${gkHienMockSt.bestTotal} (${gkHienMockSt.bestPct}%)</span>` : ""}
+            </div>
           </div>
-        </div>
-        <div class="featured-right">
-          ${examResume ? `<button class="btn" data-fresh-topic="exam50">↻ Làm lại</button>` : ""}
-          <button class="btn btn-gradient" data-start-topic="exam50">${examResume ? "▶ Tiếp tục đề mẫu" : "▶ Vào thi thử 50 câu"}</button>
-        </div>
-      </section>
+          <div class="featured-right">
+            ${gkHienResume ? `<button class="btn" data-fresh-topic="gk_c78910">↻ Làm lại</button>` : ""}
+            <button class="btn" data-start-topic="gk_c78910">${gkHienResume ? "▶ Tiếp tục ôn" : `▶ Ôn trọn bộ ${gkHienTopic.questions.length} câu`}</button>
+            <button class="btn btn-amber" id="btnStartGkHienMock">🎯 Thi thử GK 40c / 45p</button>
+          </div>
+        </section>
+        ` : ""}
+
+        <section class="featured-card" style="--feat-accent:${examTopic.accent}">
+          <div class="featured-info">
+            <span class="pill pill-teal">${escapeHtml(examTopic.badge)}</span>
+            <h3>${escapeHtml(examTopic.title)}</h3>
+            <p>${escapeHtml(examTopic.desc)}</p>
+            <div class="card-chips" style="margin-top:8px">
+              <span class="chip">${examSt?.attempts || 0} lượt</span>
+              <span class="chip">🔒 Tự khóa công thức</span>
+              ${examResume ? `<span class="chip resume">Đang làm dở</span>` : ""}
+              ${examSt && examSt.attempts > 0 ? `<span class="chip best">${examSt.bestScore}/${examSt.bestTotal} (${examSt.bestPct}%)</span>` : ""}
+            </div>
+          </div>
+          <div class="featured-right">
+            ${examResume ? `<button class="btn" data-fresh-topic="exam50">↻ Làm lại</button>` : ""}
+            <button class="btn btn-gradient" data-start-topic="exam50">${examResume ? "▶ Tiếp tục đề mẫu" : "▶ Vào thi thử 50 câu"}</button>
+          </div>
+        </section>
+      </div>
 
       <div class="section-head">
         <h2 class="section-title">Phần A · Đo Lường Điện (Chương 1 – Chương 6)</h2>
@@ -766,11 +819,20 @@
       store.builder.mix = DATA.topics.filter(t => t.group === "CB").map(t => t.id);
       saveStore(); renderHome();
     };
+    const bGkMix = document.getElementById("btnMixGkHien");
+    if (bGkMix) bGkMix.onclick = () => {
+      store.builder.mix = ["gk_c78910"];
+      store.builder.count = 40;
+      store.builder.minutes = 45;
+      saveStore(); renderHome();
+    };
     document.getElementById("chkStrict").onchange = (e) => {
       store.builder.strict = e.target.checked;
       saveStore(); renderHome();
     };
     document.getElementById("btnOfficialPreset").onclick = startOfficialPreset;
+    const bGkMock = document.getElementById("btnStartGkHienMock");
+    if (bGkMock) bGkMock.onclick = startGkHienMock;
     document.getElementById("btnStartRandom").onclick = startRandomExam;
     const br = document.getElementById("btnResumeRandom");
     if (br) br.onclick = resumeRandom;

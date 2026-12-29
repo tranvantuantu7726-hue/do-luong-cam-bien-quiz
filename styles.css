@@ -208,6 +208,23 @@ sub, sup { font-size: 0.74em; line-height: 0; }
   box-shadow: 0 4px 14px rgba(15, 118, 110, 0.28);
 }
 .btn-gradient:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); background: linear-gradient(135deg, #1d4ed8, #0f766e); }
+.btn-amber {
+  background: linear-gradient(135deg, #b45309, #c2410c);
+  border: none;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(180, 83, 9, 0.28);
+}
+.btn-amber:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); background: linear-gradient(135deg, #b45309, #c2410c); }
+.btn-amber-soft {
+  background: rgba(180, 83, 9, 0.12);
+  color: #b45309;
+  border-color: rgba(180, 83, 9, 0.35);
+}
+[data-theme="dark"] .btn-amber-soft {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.38);
+}
 .btn-danger-soft {
   background: var(--bad-bg);
   color: var(--bad);
@@ -236,6 +253,8 @@ sub, sup { font-size: 0.74em; line-height: 0; }
 .pill.urgent { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); animation: pulse 1s infinite; }
 .pill-accent { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
 .pill-teal { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+.pill-amber { background: rgba(180, 83, 9, 0.14); color: #b45309; border-color: transparent; }
+[data-theme="dark"] .pill-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
 
@@ -425,10 +444,16 @@ sub, sup { font-size: 0.74em; line-height: 0; }
   color: var(--muted);
   margin: 0;
 }
+.featured-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
 .featured-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 5px solid #0f766e;
+  border-left: 5px solid var(--feat-accent, #0f766e);
   border-radius: 14px;
   padding: 18px 22px;
   display: flex;
@@ -437,7 +462,6 @@ sub, sup { font-size: 0.74em; line-height: 0; }
   flex-wrap: wrap;
   gap: 14px;
   box-shadow: var(--shadow);
-  margin-bottom: 18px;
   transition: transform 0.15s, box-shadow 0.15s;
 }
 .featured-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
